@@ -1,0 +1,114 @@
+﻿@model BankWeb.Models.Dto.TransferFormVm
+@{
+    ViewData["Title"] = "New Transfer";
+}
+
+<!--
+  Money Transfer Form
+  UX goals:
+    - Disable double-submit and show a spinner during POST
+    - Surface validation errors inline
+    - Show success/failure toasts from TempData
+-->
+
+<div class="container mt-4">
+    <h2 class="mb-3">Money Transfer</h2>
+
+    @if (TempData["ErrorBanner"] is string banner && !string.IsNullOrWhiteSpace(banner))
+    {
+        <div class="alert alert-warning" role="alert">
+            @banner
+        </div>
+    }
+
+    <form asp-action="New" method="post" id="transfer-form" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="SourceAccountNumber" class="form-label"></label>
+            <select asp-for="SourceAccountNumber" class="form-select" required>
+                <option value="">-- Choose source account --</option>
+                @foreach (var a in Model.SourceAccounts)
+                {
+                    <option value="@a.AccountNumber">
+                        @a.AccountNumber — @a.HolderName (@a.Balance.ToString("0.00"))
+                    </option>
+                }
+            </select>
+            <span asp-validation-for="SourceAccountNumber" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DestinationAccountNumber" class="form-label"></label>
+            <input asp-for="DestinationAccountNumber" class="form-control" placeholder="e.g., ACC8657" required />
+            <span asp-validation-for="DestinationAccountNumber" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Amount" class="form-label"></label>
+            <input asp-for="Amount" type="number" step="0.01" min="0.01" class="form-control" required />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <input asp-for="Description" maxlength="140" class="form-control" placeholder="Optional note (max 140 chars)" />
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <button id="submit-btn" type="submit" class="btn btn-primary">
+                <span id="submit-spinner" class="spinner-border spinner-border-sm me-1 d-none" role="status" aria-hidden="true"></span>
+                Submit Transfer
+            </button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+
+        <div class="mt-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        </div>
+    </form>
+</div>
+
+<!-- Toasts (Bootstrap 5) -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+    <div id="toast-success" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                @((TempData["ToastSuccess"] as string) ?? "")
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div id="toast-error" class="toast align-items-center text-bg-danger border-0 mt-2" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                @((TempData["ToastError"] as string) ?? "")
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Unobtrusive validation (if your layout already includes these, remove the duplicates) -->
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/transfer.js"></script>
+
+    <script>
+        // Show toasts if TempData carries messages
+        (function () {
+            const success = "@(TempData["ToastSuccess"] as string ?? string.Empty)".trim();
+            const error = "@(TempData["ToastError"] as string ?? string.Empty)".trim();
+
+            if (success.length > 0) {
+                new bootstrap.Toast(document.getElementById('toast-success')).show();
+            }
+            if (error.length > 0) {
+                new bootstrap.Toast(document.getElementById('toast-error')).show();
+            }
+        })();
+    </script>
+}

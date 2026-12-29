@@ -1,0 +1,15 @@
+﻿@model BankWeb.Models.Dto.CreateUserDto
+@{
+    ViewData["Title"] = "Create User";
+}
+<h2>Create User</h2>
+<form method="post">
+    <div class="mb-2"><label>Name</label><input asp-for="Name" class="form-control" /></div>
+    <div class="mb-2"><label>Email</label><input asp-for="Email" class="form-control" /></div>
+    <div class="mb-2"><label>Phone</label><input asp-for="Phone" class="form-control" /></div>
+    <div class="mb-2"><label>Address</label><input asp-for="Address" class="form-control" /></div>
+    <div class="mb-2"><label>Picture</label><input asp-for="Picture" class="form-control" /></div>
+    <div class="mb-2"><label>Password</label><input asp-for="Password" type="password" class="form-control" /></div>
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a class="btn btn-secondary" href="/Admin/Users">Cancel</a>
+</form>

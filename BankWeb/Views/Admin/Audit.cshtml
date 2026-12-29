@@ -1,0 +1,164 @@
+﻿@using BankWeb.Models.AdminAudit
+@model (PagedResult<AdminActionVm> Data, AuditQueryVm Q)
+
+@{
+    ViewData["Title"] = "Admin - Audit Log";
+    var currentPage = Model.Data.Page;
+    var totalPages = Model.Data.TotalPages;
+
+    string Enc(string? s) => string.IsNullOrWhiteSpace(s) ? "" : Uri.EscapeDataString(s);
+    string qsBase = $"?ActorEmail={Enc(Model.Q.ActorEmail)}&ActionType={Enc(Model.Q.ActionType)}&Q={Enc(Model.Q.Q)}&From={Model.Q.From:O}&To={Model.Q.To:O}&PageSize={Model.Q.PageSize}&Sort={Enc(Model.Q.Sort)}";
+    string Link(int p) => "/Admin/Audit" + qsBase + $"&Page={p}";
+    var usedServer = (bool?)ViewBag.UsedServerEndpoint ?? false;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Audit Log</h2>
+
+    @if (!usedServer)
+    {
+        <div class="alert alert-info py-2">
+            Using client-side filtering. If your API supports paging/filters on <code>/api/admin-actions</code>, it will be used automatically.
+        </div>
+    }
+
+    @if (TempData["ToastError"] is string err && !string.IsNullOrWhiteSpace(err))
+    {
+        <div class="alert alert-danger">@err</div>
+    }
+
+    <form method="get" class="row g-3 mb-3">
+        <div class="col-md-3">
+            <label class="form-label">Actor Email</label>
+            <input name="ActorEmail" value="@Model.Q.ActorEmail" class="form-control" placeholder="someone@bank.com" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Action Type</label>
+            <input name="ActionType" value="@Model.Q.ActionType" class="form-control" placeholder="e.g., TransferInitiated" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Search</label>
+            <input name="Q" value="@Model.Q.Q" class="form-control" placeholder="Search summary / target id..." />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">From</label>
+            <input name="From" type="datetime-local" value="@(Model.Q.From?.ToString("yyyy-MM-ddTHH:mm") ?? "")" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">To</label>
+            <input name="To" type="datetime-local" value="@(Model.Q.To?.ToString("yyyy-MM-ddTHH:mm") ?? "")" class="form-control" />
+        </div>
+
+        <div class="col-md-1">
+            <label class="form-label">Page</label>
+            <input name="Page" type="number" min="1" value="@Model.Q.Page" class="form-control" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Size</label>
+            <select name="PageSize" class="form-select">
+                @if (Model.Q.PageSize == 20)
+                {
+                    <option value="20" selected>20</option>
+                }
+                else
+                {
+                    <option value="20">20</option>
+                }
+                @if (Model.Q.PageSize == 50)
+                {
+                    <option value="50" selected>50</option>
+                }
+                else
+                {
+                    <option value="50">50</option>
+                }
+                @if (Model.Q.PageSize == 100)
+                {
+                    <option value="100" selected>100</option>
+                }
+                else
+                {
+                    <option value="100">100</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Sort</label>
+            <select name="Sort" class="form-select">
+                @if (Model.Q.Sort == "dateDesc")
+                {
+                    <option value="dateDesc" selected>Date ↓</option>
+                }
+                else
+                {
+                    <option value="dateDesc">Date ↓</option>
+                }
+                @if (Model.Q.Sort == "dateAsc")
+                {
+                    <option value="dateAsc" selected>Date ↑</option>
+                }
+                else
+                {
+                    <option value="dateAsc">Date ↑</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary">Apply</button>
+            <a href="/Admin/Audit" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Actor Email</th>
+                    <th>Action Type</th>
+                    <th>Target</th>
+                    <th>Summary</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Data.Items.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted">No audit entries found.</td></tr>
+                }
+                else
+                {
+                    foreach (var a in Model.Data.Items)
+                    {
+                        <tr>
+                            <td>@a.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@(a.ActorEmail ?? "—")</td>
+                            <td>@a.ActionType</td>
+                            <td>@a.TargetType @(": ")@((a.TargetId ?? "—"))</td>
+                            <td>@(a.Summary ?? "—")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="Pager">
+        <ul class="pagination">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Link(1)">First</a>
+            </li>
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Link(Math.Max(1, currentPage - 1))">Prev</a>
+            </li>
+            <li class="page-item disabled"><a class="page-link">Page @currentPage of @totalPages</a></li>
+            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                <a class="page-link" href="@Link(Math.Min(totalPages, currentPage + 1))">Next</a>
+            </li>
+            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                <a class="page-link" href="@Link(totalPages)">Last</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+

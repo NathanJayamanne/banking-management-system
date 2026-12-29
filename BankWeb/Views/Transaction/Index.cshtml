@@ -1,0 +1,40 @@
+﻿@model List<BankWeb.Models.Dto.TransactionVm>
+@{
+    ViewData["Title"] = "Transaction History";
+}
+
+<h2>Transaction History - @ViewBag.AccountNumber</h2>
+
+<form method="get">
+    <label>Start Date:</label>
+    <input type="date" name="startDate" />
+    <label>End Date:</label>
+    <input type="date" name="endDate" />
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Reference</th>
+            <th>Amount</th>
+            <th>Balance Before</th>
+            <th>Balance After</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td>@t.CreatedAtUtc.ToLocalTime()</td>
+                <td>@t.Type</td>
+                <td>@t.Reference</td>
+                <td>@t.Amount</td>
+                <td>@t.BalanceBefore</td>
+                <td>@t.BalanceAfter</td>
+            </tr>
+        }
+    </tbody>
+</table>

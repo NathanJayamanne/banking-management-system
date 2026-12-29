@@ -1,0 +1,57 @@
+﻿@model BankWeb.Models.Dto.UpdateUserProfileDto
+
+@{
+    ViewData["Title"] = "Profile";
+    var display = ViewBag.Display as BankWeb.Models.Dto.UserProfileVm;
+}
+
+<h1>Profile</h1>
+@if (display is not null)
+{
+    <p class="text-muted">Signed in as <strong>@display.Email</strong></p>
+}
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Profile" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-2">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <!-- IMPORTANT: match API's UserUpdateDto property name -->
+            <div class="mb-2">
+                <label asp-for="NewPassword" class="form-label"></label>
+                <input asp-for="NewPassword" class="form-control" />
+                <span asp-validation-for="NewPassword" class="text-danger"></span>
+                <small class="text-muted">Leave blank to keep your current password.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

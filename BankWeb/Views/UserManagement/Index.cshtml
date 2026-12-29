@@ -1,0 +1,49 @@
+﻿@model List<BankWeb.Models.Dto.UserProfileVm>
+@{
+    ViewData["Title"] = "User Management";
+    var myId = ViewBag.MyUserId as int? ?? -1;
+}
+<h2>User Management</h2>
+
+@if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
+{
+    <div class="alert alert-warning">@Html.Raw(err)</div>
+}
+
+<form method="get" class="row g-2">
+    <div class="col-md-4">
+        <input class="form-control" type="text" name="search" value="@ViewBag.Search" placeholder="Search name/email/phone" />
+    </div>
+    <div class="col-md-4">
+        <input class="form-control" type="text" name="accountNumber" value="@ViewBag.AccountNumber" placeholder="Filter by account number" />
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Search</button></div>
+    <div class="col-md-2 text-end"><a class="btn btn-success w-100" href="/Admin/Users/Create">+ Create User</a></div>
+</form>
+
+<table class="table table-bordered mt-3">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Name</td>
+                <td>@u.Email</td>
+                <td>@u.Phone</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="/Admin/Users/Edit/@u.Id">Edit</a>
+
+                    @if (u.Id != myId)
+                    {
+                        <form asp-action="Delete" asp-route-id="@u.Id" method="post"
+                              onsubmit="return confirm('Delete this user permanently? (Only allowed if they have no accounts)');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    }
+
+                    <a class="btn btn-sm btn-outline-secondary" href="/Admin/Users/ResetPassword/@u.Id">Reset Password</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
